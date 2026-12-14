@@ -6,11 +6,11 @@
 
         public string OdaNo { get; set; } = string.Empty;
         public int Kat { get; set; }
-        public string OdaTipi { get; set; } = "Tek Kişilik"; 
-        public string Durum { get; set; } = "Boş";           
+        public string OdaTipi { get; set; } = "Tek Kişilik";
+        public string Durum { get; set; } = "Boş";
         public string Aciklama { get; set; } = string.Empty;
 
-        
+
         public decimal GecelikFiyat
         {
             get => _gecelikFiyat;

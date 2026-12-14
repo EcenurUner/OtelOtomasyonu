@@ -39,7 +39,7 @@ namespace OtelOtomasyonu.Forms
             MinimumSize = new Size(980, 620);
             StartPosition = FormStartPosition.CenterScreen;
 
-            // Sol Lacivert Menü Paneli
+            
             var pnlSol = new PanelControl
             {
                 Dock = DockStyle.Left,
@@ -49,7 +49,7 @@ namespace OtelOtomasyonu.Forms
             pnlSol.Appearance.BackColor = _lacivert;
             pnlSol.Appearance.Options.UseBackColor = true;
 
-            // Sol Üst Bordo Marka Alanı
+            
             var pnlLogo = new PanelControl
             {
                 Dock = DockStyle.Top,
@@ -89,7 +89,7 @@ namespace OtelOtomasyonu.Forms
             pnlLogo.Controls.AddRange(new Control[] { lblLogo, lblKullanici, pnlAltinCizgi });
             pnlSol.Controls.Add(pnlLogo);
 
-            // Menü Butonları
+            
             var btnAnaSayfa = MenuButonuOlustur("🏠  Ana Sayfa (Özet)", 135);
             var btnOdalar = MenuButonuOlustur("🛏️  Oda Yönetimi", 185);
             var btnMusteriler = MenuButonuOlustur("👥  Müşteriler", 235);
@@ -100,9 +100,27 @@ namespace OtelOtomasyonu.Forms
             btnCikis.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
             btnAnaSayfa.Click += (s, e) => { AktifButonuIsaretle(btnAnaSayfa); AnaSayfaOzetiniGoster(); };
-            btnOdalar.Click += (s, e) => { AktifButonuIsaretle(btnOdalar); XtraMessageBox.Show("Oda Yönetimi ekranını bir sonraki adımda ekleyeceğiz.", "Bilgi"); };
-            btnMusteriler.Click += (s, e) => { AktifButonuIsaretle(btnMusteriler); XtraMessageBox.Show("Müşteriler ekranını bir sonraki adımda ekleyeceğiz.", "Bilgi"); };
-            btnRezervasyon.Click += (s, e) => { AktifButonuIsaretle(btnRezervasyon); XtraMessageBox.Show("Rezervasyonlar ekranını bir sonraki adımda ekleyeceğiz.", "Bilgi"); };
+            btnOdalar.Click += (s, e) =>
+            {
+                AktifButonuIsaretle(btnOdalar);
+                _lblBaslik.Text = "Oda Yönetimi";
+                _pnlIcerik.Controls.Clear();
+                _pnlIcerik.Controls.Add(new UcOdalar { Dock = DockStyle.Fill });
+            };
+            btnMusteriler.Click += (s, e) =>
+            {
+                AktifButonuIsaretle(btnMusteriler);
+                _lblBaslik.Text = "Müşteri Yönetimi";
+                _pnlIcerik.Controls.Clear();
+                _pnlIcerik.Controls.Add(new UcMusteriler { Dock = DockStyle.Fill });
+            };
+            btnRezervasyon.Click += (s, e) =>
+            {
+                AktifButonuIsaretle(btnRezervasyon);
+                _lblBaslik.Text = "Rezervasyon İşlemleri";
+                _pnlIcerik.Controls.Clear();
+                _pnlIcerik.Controls.Add(new UcRezervasyonlar { Dock = DockStyle.Fill });
+            };
             btnYapayZeka.Click += (s, e) => { AktifButonuIsaretle(btnYapayZeka); XtraMessageBox.Show("Yapay Zeka Asistanını sonraki adımda ekleyeceğiz.", "Bilgi"); };
             btnCikis.Click += (s, e) => Close();
 
@@ -113,7 +131,7 @@ namespace OtelOtomasyonu.Forms
 
             AktifButonuIsaretle(btnAnaSayfa);
 
-            // Üst Başlık Çubuğu
+            
             var pnlUst = new PanelControl
             {
                 Dock = DockStyle.Top,
@@ -155,7 +173,7 @@ namespace OtelOtomasyonu.Forms
 
             pnlUst.Controls.AddRange(new Control[] { _lblBaslik, lblTarih, pnlUstAltCizgi });
 
-            // Sağ İçerik Alanı
+            
             _pnlIcerik = new PanelControl
             {
                 Dock = DockStyle.Fill,
