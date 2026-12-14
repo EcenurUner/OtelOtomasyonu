@@ -121,7 +121,13 @@ namespace OtelOtomasyonu.Forms
                 _pnlIcerik.Controls.Clear();
                 _pnlIcerik.Controls.Add(new UcRezervasyonlar { Dock = DockStyle.Fill });
             };
-            btnYapayZeka.Click += (s, e) => { AktifButonuIsaretle(btnYapayZeka); XtraMessageBox.Show("Yapay Zeka Asistanını sonraki adımda ekleyeceğiz.", "Bilgi"); };
+            btnYapayZeka.Click += (s, e) =>
+            {
+                AktifButonuIsaretle(btnYapayZeka);
+                _lblBaslik.Text = "Yapay Zeka Resepsiyon Asistanı";
+                _pnlIcerik.Controls.Clear();
+                _pnlIcerik.Controls.Add(new UcYapayZeka { Dock = DockStyle.Fill });
+            };
             btnCikis.Click += (s, e) => Close();
 
             pnlSol.Controls.AddRange(new Control[]
