@@ -51,7 +51,6 @@ namespace OtelOtomasyonu.Forms
 
             _cmbMusteri = ComboEkle(pnlForm, "Müşteri Seçin", 18, 12, 220);
             _cmbBosOda = ComboEkle(pnlForm, "Boş Oda Seçin", 252, 12, 250);
-
             _dtGiris = TarihEkle(pnlForm, "Giriş Tarihi", 516, 12, 125, DateTime.Today);
             _dtCikis = TarihEkle(pnlForm, "Çıkış Tarihi", 655, 12, 125, DateTime.Today.AddDays(1));
 
@@ -77,17 +76,19 @@ namespace OtelOtomasyonu.Forms
             pnlForm.Controls.Add(lblYorum);
             pnlForm.Controls.Add(_txtYorum);
 
-            var btnOlustur = ButonOlustur("Rezervasyon Oluştur", 18, 130, 165, _bordo);
-            var btnCheckout = ButonOlustur("Çıkış Yap (Check-out)", 193, 130, 165, _lacivert);
-            var btnIptal = ButonOlustur("İptal Et", 368, 130, 100, Color.FromArgb(165, 42, 42));
-            var btnExcel = ButonOlustur("Excel'e Aktar", 640, 130, 140, Color.FromArgb(32, 118, 82));
+            var btnOlustur = ButonOlustur("Rezervasyon Oluştur", 18, 130, 160, _bordo);
+            var btnCheckout = ButonOlustur("Çıkış Yap (Check-out)", 188, 130, 160, _lacivert);
+            var btnIptal = ButonOlustur("İptal Et", 358, 130, 90, Color.FromArgb(165, 42, 42));
+            var btnExcel = ButonOlustur("Excel'e Aktar", 520, 130, 125, Color.FromArgb(32, 118, 82));
+            var btnPdf = ButonOlustur("PDF'e Aktar", 655, 130, 125, Color.FromArgb(90, 45, 70));
 
             btnOlustur.Click += (s, e) => RezervasyonKaydet();
             btnCheckout.Click += (s, e) => DurumDegistir("Tamamlandı");
             btnIptal.Click += (s, e) => DurumDegistir("İptal");
             btnExcel.Click += (s, e) => ExceleAktar();
+            btnPdf.Click += (s, e) => PdfeAktar();
 
-            pnlForm.Controls.AddRange(new Control[] { btnOlustur, btnCheckout, btnIptal, btnExcel });
+            pnlForm.Controls.AddRange(new Control[] { btnOlustur, btnCheckout, btnIptal, btnExcel, btnPdf });
 
             var pnlBosluk = new Panel { Dock = DockStyle.Top, Height = 14 };
 
@@ -98,6 +99,8 @@ namespace OtelOtomasyonu.Forms
             _view.OptionsView.ShowGroupPanel = false;
             _view.OptionsView.ShowIndicator = false;
             _view.OptionsView.EnableAppearanceEvenRow = true;
+            _view.OptionsFind.AlwaysVisible = true;
+            _view.OptionsFind.FindNullPrompt = "Müşteri, oda veya durum ara...";
             _view.RowHeight = 32;
             _view.Appearance.EvenRow.BackColor = Color.FromArgb(248, 245, 247);
             _view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
@@ -262,7 +265,7 @@ namespace OtelOtomasyonu.Forms
             using var sfd = new SaveFileDialog
             {
                 Filter = "Excel Dosyası (*.xlsx)|*.xlsx",
-                FileName = $"Rezervasyonlar_{DateTime.Today:yyyyMMdd}.xlsx"
+                FileName = $"SeMeDi_Rezervasyonlar_{DateTime.Today:yyyyMMdd}.xlsx"
             };
             if (sfd.ShowDialog() != DialogResult.OK) return;
 
@@ -274,6 +277,29 @@ namespace OtelOtomasyonu.Forms
             catch (Exception ex)
             {
                 XtraMessageBox.Show($"Dışa aktarma hatası: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void PdfeAktar()
+        {
+            using var sfd = new SaveFileDialog
+            {
+                Filter = "PDF Dosyası (*.pdf)|*.pdf",
+                FileName = $"SeMeDi_Rezervasyonlar_{DateTime.Today:yyyyMMdd}.pdf"
+            };
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            try
+            {
+                _view.OptionsView.RowAutoHeight = true;
+                _view.AppearancePrint.Row.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+
+                _grid.ExportToPdf(sfd.FileName);
+                XtraMessageBox.Show("PDF dosyası kaydedildi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show($"PDF aktarma hatası: {ex.Message}", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

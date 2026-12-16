@@ -40,11 +40,12 @@ namespace OtelOtomasyonu.Services
                 return "Şu anda otelde hiç boş oda bulunmamaktadır.";
 
             string prompt =
-                "Sen profesyonel ve kibar bir otel resepsiyon asistanısın. Cevabını Türkçe, kısa ve net yaz.\n\n" +
+                "Sen SeMeDi Otel'in profesyonel ve kibar resepsiyon asistanısın. Cevabını Türkçe, kısa ve okunaklı yaz.\n" +
+                "ÖNEMLİ: Cevabında yıldız (**) veya markdown işareti kullanma. Önerilerini 1) ve 2) şeklinde alt alta satırlar halinde yaz.\n\n" +
                 "Otelimizdeki şu an BOŞ olan odalar:\n" +
                 string.Join("\n", bosOdalar) + "\n\n" +
                 $"Müşterinin talebi: {musteriIstegi}\n\n" +
-                "Görev: Yukarıdaki boş odalar arasından en uygun 1 veya 2 odayı öner, oda numarasını, fiyatını ve neden uygun olduğunu 3-4 cümleyle açıkla.";
+                "Görev: Yukarıdaki boş odalar arasından en uygun 1 veya 2 odayı öner, oda numarasını, fiyatını ve neden uygun olduğunu açıkla.";
 
             return await GeminiyeSorAsync(prompt);
         }
@@ -63,9 +64,11 @@ namespace OtelOtomasyonu.Services
                 return "Henüz kayıtlı müşteri yorumu bulunmuyor. Rezervasyonlar ekranından çıkış (Check-out) yaparken yorum ekleyebilirsiniz.";
 
             string prompt =
-                "Sen bir otel yöneticisi asistanısın. Aşağıdaki müşteri çıkış yorumlarını Türkçe olarak analiz et.\n" +
-                "1) Genel memnuniyet durumu\n2) Beğenilen noktalar\n3) Geliştirilmesi gereken noktalar\n" +
-                "şeklinde kısa maddeler halinde özetle:\n\n" +
+                "Sen SeMeDi Otel yöneticisinin asistanısın. Aşağıdaki müşteri çıkış yorumlarını Türkçe olarak analiz et.\n" +
+                "ÖNEMLİ: Yıldız (**) veya markdown işareti kullanma. Her başlığı ve maddeyi ayrı satırda, alt alta şu formatta yaz:\n" +
+                "1) Genel Memnuniyet Durumu:\n" +
+                "2) Beğenilen Noktalar:\n" +
+                "3) Geliştirilmesi Gereken Noktalar:\n\n" +
                 string.Join("\n", yorumlar);
 
             return await GeminiyeSorAsync(prompt);
@@ -109,7 +112,17 @@ namespace OtelOtomasyonu.Services
                             .GetProperty("parts")[0]
                             .GetProperty("text")
                             .GetString();
-                        return metin ?? "Yanıt alınamadı.";
+
+                        if (string.IsNullOrWhiteSpace(metin))
+                            return "Yanıt alınamadı.";
+
+                        
+                        return metin
+                            .Replace("**", "")
+                            .Replace("* ", "- ")
+                            .Replace("\r\n", "\n")
+                            .Replace("\n", Environment.NewLine)
+                            .Trim();
                     }
 
                     sonHata = yanitMetni;

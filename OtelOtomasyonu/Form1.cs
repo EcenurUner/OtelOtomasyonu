@@ -26,7 +26,7 @@ namespace OtelOtomasyonu
 
         private void GirisArayuzunuOlustur()
         {
-            Text = "Otel Otomasyonu - Personel Girişi";
+            Text = "SeMeDi Otel - Personel Girişi";
             Size = new Size(800, 470);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -62,7 +62,7 @@ namespace OtelOtomasyonu
 
             var lblMarka = new LabelControl
             {
-                Text = "OTEL\nOTOMASYONU",
+                Text = "SeMeDi\nOTEL",
                 Location = new Point(36, 125),
                 AutoSizeMode = LabelAutoSizeMode.None,
                 Size = new Size(240, 82)

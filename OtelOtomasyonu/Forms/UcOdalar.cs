@@ -34,7 +34,6 @@ namespace OtelOtomasyonu.Forms
 
         private void ArayuzuOlustur()
         {
-            
             var pnlForm = new PanelControl
             {
                 Dock = DockStyle.Top,
@@ -47,33 +46,29 @@ namespace OtelOtomasyonu.Forms
 
             _txtOdaNo = KutuEkle(pnlForm, "Oda No", 18, 14, 100);
             _txtKat = KutuEkle(pnlForm, "Kat", 132, 14, 80);
-
             _cmbTip = ComboEkle(pnlForm, "Oda Tipi", 226, 14, 145,
                 new[] { "Tek Kişilik", "Çift Kişilik", "Aile", "Suit" });
-
             _txtFiyat = KutuEkle(pnlForm, "Gecelik Fiyat (TL)", 385, 14, 130);
-
             _cmbDurum = ComboEkle(pnlForm, "Durum", 529, 14, 130,
                 new[] { "Boş", "Dolu", "Temizlikte" });
-
             _txtAciklama = KutuEkle(pnlForm, "Oda Açıklaması", 18, 72, 641);
 
-            
-            var btnEkle = ButonOlustur("Yeni Oda Ekle", 18, 118, 130, _bordo);
-            var btnGuncelle = ButonOlustur("Güncelle", 158, 118, 110, _lacivert);
-            var btnSil = ButonOlustur("Sil", 278, 118, 90, Color.FromArgb(165, 42, 42));
-            var btnTemizle = ButonOlustur("Temizle", 378, 118, 95, Color.FromArgb(110, 115, 125));
+            var btnEkle = ButonOlustur("Yeni Oda Ekle", 18, 118, 125, _bordo);
+            var btnGuncelle = ButonOlustur("Güncelle", 153, 118, 105, _lacivert);
+            var btnTemizlendi = ButonOlustur("Temizlendi (Boş Yap)", 268, 118, 165, Color.FromArgb(32, 118, 82));
+            var btnSil = ButonOlustur("Sil", 443, 118, 80, Color.FromArgb(165, 42, 42));
+            var btnTemizle = ButonOlustur("Temizle", 533, 118, 90, Color.FromArgb(110, 115, 125));
 
             btnEkle.Click += (s, e) => OdaEkle();
             btnGuncelle.Click += (s, e) => OdaGuncelle();
+            btnTemizlendi.Click += (s, e) => OdayiBosYap();
             btnSil.Click += (s, e) => OdaSil();
             btnTemizle.Click += (s, e) => FormuTemizle();
 
-            pnlForm.Controls.AddRange(new Control[] { btnEkle, btnGuncelle, btnSil, btnTemizle });
+            pnlForm.Controls.AddRange(new Control[] { btnEkle, btnGuncelle, btnTemizlendi, btnSil, btnTemizle });
 
             var pnlBosluk = new Panel { Dock = DockStyle.Top, Height = 14 };
 
-            
             _grid = new GridControl { Dock = DockStyle.Fill };
             _view = new GridView(_grid);
             _grid.MainView = _view;
@@ -81,15 +76,43 @@ namespace OtelOtomasyonu.Forms
             _view.OptionsView.ShowGroupPanel = false;
             _view.OptionsView.ShowIndicator = false;
             _view.OptionsView.EnableAppearanceEvenRow = true;
+            _view.OptionsFind.AlwaysVisible = true;
+            _view.OptionsFind.FindNullPrompt = "Oda no, tip veya açıklama ara...";
             _view.RowHeight = 32;
             _view.Appearance.EvenRow.BackColor = Color.FromArgb(248, 245, 247);
             _view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _view.Appearance.HeaderPanel.ForeColor = _lacivert;
             _view.RowClick += (s, e) => SeciliOdayiFormaDoldur();
+            _view.RowCellStyle += View_RowCellStyle;
 
             Controls.Add(_grid);
             Controls.Add(pnlBosluk);
             Controls.Add(pnlForm);
+        }
+
+        private void View_RowCellStyle(object sender, RowCellStyleEventArgs e)
+        {
+            if (e.Column.FieldName != "Durum" || e.CellValue == null) return;
+
+            string durum = e.CellValue.ToString()!;
+            if (durum == "Boş")
+            {
+                e.Appearance.BackColor = Color.FromArgb(225, 245, 234);
+                e.Appearance.ForeColor = Color.FromArgb(22, 101, 52);
+                e.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            }
+            else if (durum == "Dolu")
+            {
+                e.Appearance.BackColor = Color.FromArgb(248, 224, 229);
+                e.Appearance.ForeColor = _bordo;
+                e.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            }
+            else if (durum == "Temizlikte")
+            {
+                e.Appearance.BackColor = Color.FromArgb(254, 243, 199);
+                e.Appearance.ForeColor = Color.FromArgb(146, 64, 14);
+                e.Appearance.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            }
         }
 
         private TextEdit KutuEkle(Control parent, string etiket, int x, int y, int genislik)
@@ -137,9 +160,7 @@ namespace OtelOtomasyonu.Forms
         {
             try
             {
-                var odalar = _odaRepo.TumunuGetir().OrderBy(o => o.OdaNo).ToList();
-                _grid.DataSource = odalar;
-
+                _grid.DataSource = _odaRepo.TumunuGetir().OrderBy(o => o.OdaNo).ToList();
                 if (_view.Columns["Rezervasyonlar"] != null) _view.Columns["Rezervasyonlar"].Visible = false;
                 if (_view.Columns["OlusturmaTarihi"] != null) _view.Columns["OlusturmaTarihi"].Visible = false;
             }
@@ -160,6 +181,31 @@ namespace OtelOtomasyonu.Forms
                 _txtFiyat.Text = secili.GecelikFiyat.ToString("0");
                 _cmbDurum.EditValue = secili.Durum;
                 _txtAciklama.Text = secili.Aciklama;
+            }
+        }
+
+        private void OdayiBosYap()
+        {
+            if (_seciliOdaId == null)
+            {
+                XtraMessageBox.Show("Lütfen listeden bir oda seçin.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                var oda = _odaRepo.IdIleGetir(_seciliOdaId.Value);
+                if (oda == null) return;
+
+                oda.Durum = "Boş";
+                _odaRepo.Guncelle(oda);
+                OdalariYukle();
+                FormuTemizle();
+                XtraMessageBox.Show($"Oda {oda.OdaNo} temizlendi ve 'Boş' durumuna alındı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(ex.Message, "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -231,9 +277,8 @@ namespace OtelOtomasyonu.Forms
                 return;
             }
 
-            var onay = XtraMessageBox.Show("Seçili odayı silmek istediğinize emin misiniz?", "Onay",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (onay != DialogResult.Yes) return;
+            if (XtraMessageBox.Show("Seçili odayı silmek istediğinize emin misiniz?", "Onay",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {

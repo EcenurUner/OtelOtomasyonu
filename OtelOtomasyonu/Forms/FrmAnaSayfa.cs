@@ -34,7 +34,7 @@ namespace OtelOtomasyonu.Forms
 
         private void ArayuzuOlustur()
         {
-            Text = "Otel Yönetim Sistemi";
+            Text = "SeMeDi Otel - Yönetim Sistemi";
             Size = new Size(1160, 700);
             MinimumSize = new Size(980, 620);
             StartPosition = FormStartPosition.CenterScreen;
@@ -61,7 +61,7 @@ namespace OtelOtomasyonu.Forms
 
             var lblLogo = new LabelControl
             {
-                Text = "★ OTEL YÖNETİM",
+                Text = "★ SeMeDi OTEL",
                 Location = new Point(20, 22),
                 AutoSizeMode = LabelAutoSizeMode.None,
                 Size = new Size(200, 28)
@@ -270,6 +270,10 @@ namespace OtelOtomasyonu.Forms
                 view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 view.Appearance.HeaderPanel.ForeColor = _lacivert;
 
+                var tumRezervasyonlar = _otelServisi.RezervasyonlariGetir();
+                decimal toplamCiro = tumRezervasyonlar.Where(r => r.Durum != "İptal").Sum(r => r.ToplamUcret);
+                lblTablo.Text = $"Son Rezervasyonlar   |   Toplam Gelir: {toplamCiro:N0} TL";
+                
                 var liste = _otelServisi.RezervasyonlariGetir()
                     .Select(r => new
                     {

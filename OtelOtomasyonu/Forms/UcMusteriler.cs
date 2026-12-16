@@ -71,6 +71,8 @@ namespace OtelOtomasyonu.Forms
             _view.OptionsView.ShowIndicator = false;
             _view.OptionsView.EnableAppearanceEvenRow = true;
             _view.RowHeight = 32;
+            _view.OptionsFind.AlwaysVisible = true;
+            _view.OptionsFind.FindNullPrompt = "Müşteri adı, TC veya telefon ara...";
             _view.Appearance.EvenRow.BackColor = Color.FromArgb(248, 245, 247);
             _view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _view.Appearance.HeaderPanel.ForeColor = _lacivert;
