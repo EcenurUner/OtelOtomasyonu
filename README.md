@@ -11,7 +11,7 @@ Fırat Üniversitesi Teknoloji Fakültesi Yazılım Mühendisliği Bölümü **Y
 - **Yapay Zeka Resepsiyon Asistanı (`UcYapayZeka`):** Google Gemini API üzerinden boş odalara göre oda önerisi ve çıkış yorumlarının özeti.
 
 ## Kullanılan Teknolojiler
-- **Dil / Çatı:** C# (.NET 10)
+- **Dil / Çatı:** C# (.NET 8)
 - **Arayüz:** DevExpress WinForms UI (v26.1)
 - **Veritabanı / ORM:** SQLite (`otel.db`) ve Entity Framework Core
 - **Yapay Zeka:** Google Gemini REST API (`HttpClient`, `System.Text.Json`)
@@ -26,6 +26,7 @@ Fırat Üniversitesi Teknoloji Fakültesi Yazılım Mühendisliği Bölümü **Y
 - `SeMeDi-Otel-Otomasyonu-Rapor.pdf` — Proje raporu
 
 ## Çalıştırma ve Yapılandırma
+Visual Studio olmadan doğrudan çalıştırmak için **Releases** bölümünden win-x64.zip dosyasını indirip OtelOtomasyonu.exe'yi başlatabilirsiniz.
 1. Depoyu klonla veya indir ve `OtelOtomasyonu.slnx` dosyasını Visual Studio 2026 ile aç.
 2. Projeyi derle (`Debug` veya `Release`). İlk çalıştırmada `otel.db` otomatik oluşturulur.
 3. `admin` / `1234` bilgileriyle giriş yap.
